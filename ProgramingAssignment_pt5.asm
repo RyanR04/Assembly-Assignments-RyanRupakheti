@@ -1,7 +1,7 @@
 
 ;Ryan Rupakheti
 ;CSC 2025, Section X42, Programing Assignment 2 Pt 5
-;Calculating With Variables
+;Reverse String
 ;6 / 7 / 2025
 
 
