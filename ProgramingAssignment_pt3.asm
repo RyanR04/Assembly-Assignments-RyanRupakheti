@@ -14,22 +14,22 @@
 
 
 
-;Begin Porgram
-.386
+
+.386 ;Begin Porgram
 .model flat, stdcall
 .stack 4096
 ExitProcess PROTO, dwExitCode:DWORD
 
 .data
 
-;Create array in memory with array
-array1 DWORD 0, 2, 5, 9, 10, 15, 17, 23, 25, 25
 
-;Create sum in memeroy to store its value
-sum DWORD 0
+array1 DWORD 0, 2, 5, 9, 10, 15, 17, 23, 25, 25  ;Create array in memory with array
 
-;Create variables for the loop and indexing in the loop to find values to add into the array
-i DWORD 0
+
+sum DWORD 0 ;Create sum in memeroy to store its value
+
+
+i DWORD 0 ;Create variables for the loop and indexing in the loop to find values to add into the array
 j DWORD 4
 k DWORD 0
 
@@ -58,8 +58,8 @@ LoopArray1 :
 done :	;end loop
 
 
-;End Program
-INVOKE ExitProcess, 0
+
+INVOKE ExitProcess, 0 ;End Program
 
 main ENDP
 
