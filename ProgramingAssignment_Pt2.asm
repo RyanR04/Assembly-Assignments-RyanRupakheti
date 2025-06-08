@@ -12,54 +12,53 @@
 
 
 
-;Start program
-.386
+.386    ;Start program
 .model flat, stdcall
 .stack 4096
 ExitProcess PROTO, dwExitCode:DWORD
 
 .data
 
-; Empty array value set to 26 4 bit spaces
-arrayFib DWORD 26 DUP(? )
 
-; Empy prev1 and prev2 to store the fib values from prevouse iterations
-prev1 DWORD ?
+arrayFib DWORD 26 DUP(? ) ; Empty array value set to 26 4 bit spaces
+
+
+prev1 DWORD ? ; Empy prev1 and prev2 to store the fib values from prevouse iterations
 prev2 DWORD ?
 
-;Store current fib value for array and future calculations
-currentFib DWORD ?
 
-; Create variable i for loop start at 2 since we know values for 0 and 1
-i DWORD 2
+currentFib DWORD ? ;Store current fib value for array and future calculations
 
 
-;Start program
-.code
+i DWORD 2 ; Create variable i for loop start at 2 since we know values for 0 and 1
+
+
+
+.code ;Start program
 main PROC
 
-;eax and ecx is 0
-mov eax, 0
+
+mov eax, 0 ;eax and ecx is 0
 mov ecx, 0
 
-;At array first value is 0
-mov[arrayFib + ecx * 4], eax
-;Store 0 in prev1
-mov prev1, eax
-;Increment ecx by 1
-inc ecx
 
-; Now eax is 1
-mov eax, 1
-;Add 1 into the array
-mov[arrayFib + ecx * 4], eax
-;Store eax val into prev2
-mov prev2, eax
-;incrment ecx by 1
-inc ecx
+mov[arrayFib + ecx * 4], eax ;At array first value is 0
 
-;Loop 
-loopFib :
+mov prev1, eax ;Store 0 in prev1
+
+inc ecx ;Increment ecx by 1
+
+
+mov eax, 1 ; Now eax is 1
+
+mov[arrayFib + ecx * 4], eax  ;Add 1 into the array
+
+mov prev2, eax ;Store eax val into prev2
+
+inc ecx ;incrment ecx by 1
+
+
+loopFib :  ;Loop 
     
 	cmp i, 25  ;Compare i with 25
 	jg Done    ;End loop when reach 25
@@ -84,7 +83,7 @@ Done :                         ;end loop
 
 
 ;End Program
-INVOKE ExitProcess, 0
+INVOKE ExitProcess, 0  
 
 main ENDP
 
