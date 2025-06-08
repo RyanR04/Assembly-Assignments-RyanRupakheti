@@ -20,8 +20,8 @@ ExitProcess PROTO, dwExitCode:DWORD
 
 .data
 
-;Declare variables for porgram all below and give unque values in memory
-Result DWORD 0
+
+Result DWORD 0  ;Declare variables for porgram all below and give unque values in memory
 
 varA DWORD 20
 
@@ -31,26 +31,26 @@ varC DWORD 20
 
 varD DWORD 20
 
-;Start program below
-.code
+
+.code ;Start program below
 main PROC
 
-;eax equals varA value
-mov eax, varA
-;add current eax value with  varB value
-add eax, varB
-;Move eax value to Result
-mov Result, eax
 
-;eax equals varC value
-mov eax, varC
-;add current eax value with  varB value
-add eax, varD
-;Subtract eax with Result to get result value
-sub Result, eax
+mov eax, varA  ;eax equals varA value
 
-;End Pregram below
-INVOKE ExitProcess, 0
+add eax, varB ;add current eax value with  varB value
+
+mov Result, eax ;Move eax value to Result
+
+
+mov eax, varC ;eax equals varC value
+
+add eax, varD ;add current eax value with  varB value
+
+sub Result, eax ;Subtract eax with Result to get result value
+
+
+INVOKE ExitProcess, 0  ;End Pregram below
 
 main ENDP
 
