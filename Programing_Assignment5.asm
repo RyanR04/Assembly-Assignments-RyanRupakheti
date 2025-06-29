@@ -1,7 +1,7 @@
 
 ;Ryan Rupakheti
-;CSC 2025, Section X42, Programing Assignment 4 Pt 2
-;Compressing String Input and Letter Count
+;CSC 2025, Section X42, Programing Assignment 5 
+;16 bit Calculator
 ;6/28/2025
 
 
