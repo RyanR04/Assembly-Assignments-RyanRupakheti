@@ -11,6 +11,11 @@ inputP BYTE "Please enter a postive integer: ",0
 errInput BYTE "INVALID INPUT",0
 
 
+evenarr BYTE "The array of even values in ascending order: ",0
+oddarr BYTE "The array of odd values in ascending order: ",0
+commaP BYTE " , ",0
+
+
 
 bigVal BYTE "The biggest number in the array is: ",0
 smalVal BYTE "The smallest number in the array is: ",0
@@ -21,6 +26,14 @@ exitP BYTE "YOU HAVE EXITED THE PROGRAM",0
 
 
 array1 DWORD 25  DUP(0)
+odds DWORD 25 DUP(-1)
+evens DWORD 25 DUP(-1)
+compareVal DWORD ?
+transferVal DWORD ?
+ascendingCounter DWORD 0
+
+
+
 indexVal DWORD 0
 currentIndex DWORD 0
 biggest DWORD 0
@@ -47,7 +60,7 @@ main PROC
 
         mov ecx,0                           ;Set ecx to 0
         mov edi,0                           ;Set edi to 0
-        FillArray:
+        FillArray:  
 
             cmp ecx,25                      ;Compare ecx with 25
             jge EndArray                    ;If it greter of equal than 25 end input
@@ -66,10 +79,11 @@ main PROC
         
             call ReadInt                    ;Read the int and store in eax
 
-            cmp eax,-1                      ;Compare eax to -1
-            jle NotVal                      ;If its less than or equal to that jump to NotVal
+            cmp eax,0                      ;Compare eax to 0
+            jl NotVal                      ;If its less than jump to NotVal
        
             mov array1[edi],eax             ;Based on the index fill it with eax val
+
                 
             inc ecx                         ;Increment the counter by 1
             add edi,4                       ;Add edi by 4 for next index
@@ -180,6 +194,12 @@ main PROC
         ;This below will use functions
 
 
+        call Crlf
+
+        call EvenFunct
+
+        call Crlf
+
 
 
 
@@ -227,12 +247,102 @@ main PROC
         call WriteString                                    ;Print it out
 
 
+
+
+
+
+;Fix this Later
+
+EvenFunct PROC
+    
+    push ecx
+    push esi
+    push edi
+    push ebx
+    push edx
+
+    mov compareVal,0
+    mov indexVal,0
+    mov ecx,0
+    mov esi,0
+    mov edi,0
+    mov ebx,2
+    mov edx,0
+
+
+    EvenFunction:
+        
+        cmp indexVal,25
+        jge OrganizeE
+    
+        mov eax,array1[esi]
+        cdq
+        div ebx
+
+        CheckEven:  
+            cmp edx,0
+            je Insert
+            jne IncE
+
+            
+            Insert:
+                mov eax,array1[esi]
+                mov evens[edi],eax
+                add edi,4
+
+            IncE:
+                add esi,4
+                inc IndexVal
+                jmp EvenFunction
+
+                           
+    PrintEve:
+
+        mov edx,OFFSET evenarr
+        call WriteString
+
+        mov ecx,0
+        mov esi,0
+
+        PrintEvens:
+            cmp ecx,25
+            jge DonePE
+
+            mov eax,evens[esi]
+
+            CheckEndE:
+                cmp eax,-1
+                je DonePE
+
+            call WriteDec
+
+            mov edx,OFFSET commaP
+            call WriteString
+
+            inc ecx
+            add esi,4
+            jmp PrintEvens
+    DonePE:
+           
+    pop edx
+    pop ebx
+    pop edi
+    pop esi
+    pop ecx
+
+    ret
+
+EvenFunct ENDP
+
                    
     INVOKE ExitProcess,0                                    ;End the program
 
 main ENDP
 
 END main
+
+
+
 
 
 
