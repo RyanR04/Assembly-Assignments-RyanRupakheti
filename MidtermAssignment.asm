@@ -102,42 +102,60 @@ main PROC
         EndArray:                           ;End the loop to continue
 
 
+        ;Make 2 sepearte loos for Big and Smal
 
+        mov ecx,0
+        mov esi,0
+        mov ebx,array1[esi]
+        mov biggest,ebx
+        FindBig:
+            
+            cmp ecx,25
+            jge SmallSet
 
-        ;This loop below finds the boggest and smallest value and prints them out
+            mov eax,array1[esi]
 
-        mov ecx,0                           ;Set ecx to 0
-        mov esi,0                           ;Set esi to 0
-        mov ebx,array1[esi]                 ;Set ebx to first element in array
-        mov biggest,ebx                     ;Set biggest to the first element
-        mov smallest,ebx                    ;Set smallest to the first element      
-        FindBigSmall:                       ;Loop to find the biggest value and smallest value
+            cmp biggest,eax
+            jge IncB
+            jl ChangeB
+            
 
-            cmp ecx,25                      ;Compare ecx to 25
-            jge PrintBigSmall               ;If it grerater than or equal print out the biggest and smallest value
+            ChangeB:
+                
+                mov biggest,eax
+                jmp IncB
 
-            mov eax,array1[esi]             ;Mov eax the start of the array aswell
-   
-            cmp biggest,eax                 ;Compare biggest with eax
-            jge Incr                        ;If biggest is biggest or equal go to inc
-            jl ChangeBVal                   ;If biggest is smaller ChangeBVal
+            IncB:
+                inc ecx
+                add esi,4
+                jmp FindBig
 
-            cmp smallest,eax                ;Compare the smallest value with eax
-            jle Incr                        ;If less than or equal go to Incr
-            jg ChangeSVal                   ;If greter ChangeSVal
+        SmallSet:
+            mov ecx,0
+            mov esi,0
+            mov ebx,array1[esi]
+            mov smallest,ebx
 
-            ChangeBVal:                     ;Loop for ChangeBVal
-                mov biggest,eax             ;Have biggest be eax
-                jmp Incr                    ;Jump to incr
-              
-            ChangeSVal:                     ;Loop for ChangeSVal
-                mov smallest,eax            ;Have smallest be eax
-                jmp Incr                    ;Jump to incr
+        FindSmall:
+            
+            cmp ecx,25
+            jge PrintBigSmall
 
-            Incr:                           ;Increment loop
-                inc ecx                     ;Increment ecx
-                add esi,4                   ;Add esi by 4
-                jmp FindBigSmall            ;Loop again
+            mov eax,array1[esi]
+
+            cmp smallest,eax
+            jg ChangeS
+            jle IncS
+
+            ChangeS:
+                mov smallest,eax
+                jmp IncS
+
+            IncS:
+                add esi,4
+                inc ecx
+                jmp FindSmall
+
   
         PrintBigSmall:                      ;Loop to print biggest value
             
@@ -194,13 +212,6 @@ main PROC
         ;This below will use functions
 
 
-        call Crlf
-
-        call EvenFunct
-
-        call Crlf
-
-
 
 
         ;This loop below allows for Replay and Exit
@@ -246,95 +257,7 @@ main PROC
         mov edx,OFFSET exitP                                ;Set edx to exitP
         call WriteString                                    ;Print it out
 
-
-
-
-
-
-;Fix this Later
-
-EvenFunct PROC
-    
-    push ecx
-    push esi
-    push edi
-    push ebx
-    push edx
-
-    mov compareVal,0
-    mov indexVal,0
-    mov ecx,0
-    mov esi,0
-    mov edi,0
-    mov ebx,2
-    mov edx,0
-
-
-    EvenFunction:
-        
-        cmp indexVal,25
-        jge OrganizeE
-    
-        mov eax,array1[esi]
-        cdq
-        div ebx
-
-        CheckEven:  
-            cmp edx,0
-            je Insert
-            jne IncE
-
-            
-            Insert:
-                mov eax,array1[esi]
-                mov evens[edi],eax
-                add edi,4
-
-            IncE:
-                add esi,4
-                inc IndexVal
-                jmp EvenFunction
-
-                           
-    PrintEve:
-
-        mov edx,OFFSET evenarr
-        call WriteString
-
-        mov ecx,0
-        mov esi,0
-
-        PrintEvens:
-            cmp ecx,25
-            jge DonePE
-
-            mov eax,evens[esi]
-
-            CheckEndE:
-                cmp eax,-1
-                je DonePE
-
-            call WriteDec
-
-            mov edx,OFFSET commaP
-            call WriteString
-
-            inc ecx
-            add esi,4
-            jmp PrintEvens
-    DonePE:
-           
-    pop edx
-    pop ebx
-    pop edi
-    pop esi
-    pop ecx
-
-    ret
-
-EvenFunct ENDP
-
-                   
+                  
     INVOKE ExitProcess,0                                    ;End the program
 
 main ENDP
@@ -342,6 +265,13 @@ main ENDP
 END main
 
 
+
+
+
+
+
+
+               
 
 
 
