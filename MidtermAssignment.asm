@@ -13,13 +13,13 @@ errInput BYTE "INVALID INPUT",0
 
 evenarr BYTE "The array of even values in ascending order: ",0
 oddarr BYTE "The array of odd values in ascending order: ",0
-commaP BYTE " , ",0
+spaceP BYTE " ",0
 
 
 
 bigVal BYTE "The biggest number in the array is: ",0
 smalVal BYTE "The smallest number in the array is: ",0
-avgVal BYTE "The average of this array is about: ",0
+avgVal BYTE "The average of this array is ABOUT: ",0
 replayP BYTE "To restart press (Y/y) to exit (N/n). IF YOU DO NOT PUT A VALID OPTION THIS PROMPT LOOPS TILL IT IS DONE SO: ",0
 exitP BYTE "YOU HAVE EXITED THE PROGRAM",0
 
@@ -31,6 +31,8 @@ evens DWORD 25 DUP(-1)
 compareVal DWORD ?
 transferVal DWORD ?
 ascendingCounter DWORD 0
+allevenCounter DWORD 0
+alloddCounter DWORD 0
 
 
 
@@ -102,7 +104,7 @@ main PROC
         EndArray:                           ;End the loop to continue
 
 
-        ;Make 2 sepearte loos for Big and Smal
+        ;Make 2 sepearte loops for Big and Small. This is fixed comment later
 
         mov ecx,0
         mov esi,0
@@ -211,8 +213,15 @@ main PROC
 
         ;This below will use functions
 
+        call Crlf
 
+        call EvenFunct
 
+        call Crlf
+
+        call OddFunct
+
+        call Crlf
 
         ;This loop below allows for Replay and Exit
 
@@ -260,13 +269,319 @@ main PROC
                   
     INVOKE ExitProcess,0                                    ;End the program
 
+
+
+
+;Fixed Comment Later
+
+EvenFunct PROC
+    
+    push ecx
+    push esi
+    push edi
+    push ebx
+    push edx
+
+    mov compareVal,0
+    mov indexVal,0
+    mov ecx,0
+    mov esi,0
+    mov edi,0
+    mov ebx,2
+    mov edx,0
+
+
+    EvenFunction:
+        
+        cmp indexVal,25
+        jge OrgSet
+    
+        mov eax,array1[esi]
+        cdq
+        div ebx
+
+        CheckEven:  
+            cmp edx,0
+            je Insert
+            jne IncE
+
+            
+            Insert:     
+                mov eax,array1[esi]
+                mov evens[edi],eax
+                add edi,4
+                inc ascendingCounter
+
+            IncE:
+                add esi,4
+                inc IndexVal
+                jmp EvenFunction
+
+
+
+   OrgSet:
+        mov esi,0
+        mov ecx,0
+        
+    OrganizeOutLoopE:
+        
+        cmp ecx,ascendingcounter
+        jge PrintEve
+
+        OrganizeInLoopE:
+            
+            mov ebx,ascendingcounter
+
+            mov eax,evens[esi]
+            mov compareVal,eax
+
+            mov eax,evens[esi + 4]
+
+            CheckEndNegE:
+                cmp eax,-1
+                je CheckSortE
+
+                cmp allevenCounter,ebx
+                jge CheckSortE
+
+                        
+            cmp compareVal,eax
+            jg SwapE
+            jle KeepE
+
+
+            SwapE:
+            
+                mov transferVal,eax
+
+                mov eax,compareVal
+                mov evens[esi + 4],eax
+
+                mov eax,transferVal
+                mov evens[esi],eax
+
+                add esi,4
+                jmp OrganizeInLoopE
+                inc allevenCounter
+
+            KeepE:
+                
+                add esi,4
+                inc allevenCounter
+                jmp OrganizeInLoopE
+                
+
+            CheckSortE:
+                inc ecx
+                mov esi,0
+                mov allevenCounter,0
+                jmp  OrganizeOutLoopE
+
+
+    PrintEve:
+
+        mov edx,OFFSET evenarr
+        call WriteString
+
+        mov ecx,0
+        mov esi,0
+
+        PrintEvens:
+            cmp ecx,25
+            jge DonePE
+
+            mov eax,evens[esi]
+
+            CheckEndE:
+                cmp eax,-1
+                je DonePE
+
+            call WriteDec
+
+            mov edx,OFFSET spaceP
+            call WriteString
+
+            inc ecx
+            add esi,4
+            jmp PrintEvens
+    DonePE:
+           
+    pop edx
+    pop ebx
+    pop edi
+    pop esi
+    pop ecx
+
+    ret
+
+EvenFunct ENDP  
+
+
+
+
+
+
+
+
+
+
+
+;Fixed Comment Later
+OddFunct PROC
+    
+    push ecx
+    push esi
+    push edi
+    push ebx
+    push edx
+
+    mov compareVal,0
+    mov indexVal,0
+    mov ascendingcounter,0
+    mov ecx,0
+    mov esi,0
+    mov edi,0
+    mov ebx,2
+    mov edx,0
+
+
+    OddFunction:
+        
+        cmp indexVal,25
+        jge OrgSetO
+    
+        mov eax,array1[esi]
+        cdq
+        div ebx
+
+        CheckEven:  
+            cmp edx,0
+            jg InsertO
+            jle IncO
+
+            
+            InsertO:     
+                mov eax,array1[esi]
+                mov odds[edi],eax
+                add edi,4
+                inc ascendingCounter
+
+            IncO:
+                add esi,4
+                inc IndexVal
+                jmp OddFunction
+
+
+
+   OrgSetO:
+        mov esi,0
+        mov ecx,0
+        
+    OrganizeOutLoopO:
+        
+        cmp ecx,ascendingcounter
+        jge PrintOdd
+
+        OrganizeInLoopO:
+            
+            mov ebx,ascendingcounter
+
+            mov eax,odds[esi]
+            mov compareVal,eax
+
+            mov eax,odds[esi + 4]
+
+            CheckEndNegO:
+                cmp eax,-1
+                je CheckSortO
+
+                cmp alloddCounter,ebx
+                jge CheckSortO
+
+                        
+            cmp compareVal,eax
+            jg SwapO
+            jle KeepO
+
+
+            SwapO:
+            
+                mov transferVal,eax
+
+                mov eax,compareVal
+                mov odds[esi + 4],eax
+
+                mov eax,transferVal
+                mov odds[esi],eax
+
+                add esi,4
+                jmp OrganizeInLoopO
+                inc alloddCounter
+
+            KeepO:
+                
+                add esi,4
+                inc alloddCounter
+                jmp OrganizeInLoopO
+                
+
+            CheckSortO:
+                inc ecx
+                mov esi,0
+                mov alloddCounter,0
+                jmp  OrganizeOutLoopO
+
+
+    PrintOdd:
+
+        mov edx,OFFSET oddarr
+        call WriteString
+
+        mov ecx,0
+        mov esi,0
+
+        PrintEvens:
+            cmp ecx,25
+            jge DonePO
+
+            mov eax,odds[esi]
+
+            CheckEndO:
+                cmp eax,-1
+                je DonePO
+
+            call WriteDec
+
+            mov edx,OFFSET spaceP
+            call WriteString
+
+            inc ecx
+            add esi,4
+            jmp PrintEvens
+    DonePO:
+           
+    pop edx
+    pop ebx
+    pop edi
+    pop esi
+    pop ecx
+
+    ret
+
+OddFunct ENDP  
+
+
+
+
+
+
+
 main ENDP
 
 END main
 
 
-
-
+               
 
 
 
