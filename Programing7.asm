@@ -202,4 +202,4 @@ main PROC                                        ;Start Program
   
 main ENDP
 
-END maing
+END main
