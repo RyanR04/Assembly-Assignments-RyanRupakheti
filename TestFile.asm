@@ -1,8 +1,10 @@
-
 ;Ryan Rupakheti
-;CSC 2025, Section X42, Programing Assignment 6
-;Binary.Decimal,and HexaDecimcal Calculator (Signed/Unsigned)
-;7/8/2025
+;CSC 2025, Section X42, Programing Assignment 7
+;HangMan Game
+;7 / 19 / 2025
+
+
+
 
 
 
@@ -12,500 +14,764 @@ INCLUDELIB C:\Users\pal_b\Documents\IRVINE\Irvine\Irvine32.lib
 
 .data
 
-initialP BYTE "PLEASE ENTER ONE OF THE OPTION BELOW",0                      ;All these vars below store strings for output throughpout the program. I have organized all strings here in the order of when they may enter the program
-decP BYTE "(1) Decimal",0
-hexP BYTE "(2) Hexadecimal",0
-binP BYTE "(3) Binary",0
-exitP BYTE "(4) Exit",0
-inputMenuP BYTE "Please an option above: ",0
-inputMenuerrP BYTE "INVALID INPUT. PLEASE CHOOSE AN OPTION ABOVE: ",0
+word1 BYTE "WELCOME"
+word2 BYTE "PYTHON"
+word3 BYTE "GALAXY"
+word4 BYTE "TYRANNOSAURUS"
+word5 BYTE "PARACHUTE"
+word6 BYTE "ASTEROID"
+word7 BYTE "IGUANA"
+word8 BYTE "PHARAOH"
+word9 BYTE "HOLOGRAM"
+word10 BYTE "OBSIDIAN"
+
+
+Eword1 BYTE SIZEOF word1 DUP('_'),0
+Eword2 BYTE SIZEOF word2 DUP('_'),0
+Eword3 BYTE SIZEOF word3 DUP('_'),0
+Eword4 BYTE SIZEOF word4 DUP('_'),0
+Eword5 BYTE SIZEOF word5 DUP('_'),0
+Eword6 BYTE SIZEOF word6 DUP('_'),0
+Eword7 BYTE SIZEOF word7 DUP('_'),0
+Eword8 BYTE SIZEOF word8 DUP('_'),0
+Eword9 BYTE SIZEOF word9 DUP('_'),0
+Eword10 BYTE SIZEOF word10 DUP('_'),0
+
+
+HeadP BYTE "Head",0
+BodyP BYTE "Body",0
+RArm BYTE "Right Arm",0
+LArm BYTE "Left Arm",0
+RLeg BYTE "Right leg",0
+LLeg BYTE "Left leg",0
+
+
+initialP0 BYTE "THIS IS HANGMAN A RANDOM WORD IS CHOOSEN AND YOU MUST GUESS THE THE LETTERS ONE BY ONE",0                           ;These strings are the series of prompts to explain the the game rules
+initialP1 BYTE "IF YOU GUESS THE WRONG LETTER A BODY PART IS WRITTEN IF THE ENTIRE BODY IS WRITTEN THE GAME IS OVER",0
+initialP2 BYTE "IF YOU GUESS THE WORD BEFORE THE ENTIRE BODY YOU WIN. ALL WORDS THAT ARE INCORRECT WILL BE DISPLAYED",0
+
+
+inputP BYTE "Please enter a letter CAPITAL or LOWERCASE: ",0                                                                          ;This string is an input prompt
+inputEP BYTE "INVALID INPUT CHOOSE A LETTER A-Z LOWER OR UPPER: ",0                                                                   ;This string is for getting input if prev was invalid
 
 
 
-inputP BYTE "Please enter a Negative/Positive Decimal, Negative/Positive Hexadecimal, Negative/Positive Binary Value: ",0
-inputerrP BYTE "INVALID INPUT",0
-
-decValP BYTE "The decimal value is: ",0
-binValP BYTE "The binary value is: ",0
-spaceP BYTE " ",0
-
-
-endPro BYTE "YOU HAVE EXITED THE PROGRAM",0                                ;All these vars above store strings for output throughpout the program. I have organized all strings here in the order of when they may enter the program
-
-
-userInput BYTE 33 DUP(' ')
-convertDec DWORD ?
-n DWORD ?
-spaceCount DWORD 0
-isNegative DWORD 0
-divVal DWORD ?
-hexVal DWORD ?
-hexAlp BYTE '0123456789ABCDEF',0
-
-
-binaryVal DWORD 32 DUP(0) 
-hexaDVal BYTE 33 DUP('0'),0
+EWordP BYTE "The random word is: ",0                                                                                                  ;String prompt to show the empty guess string
+WListP BYTE "The incorrect letters: ",0                                                                                               ;String prompt for incorrect letters list
+BListP BYTE "The hangman so far: ",0                                                                                                  ;String prompt for hangman 
 
 
 
-.code                                           ;Start Program
-main PROC
 
-   Start:                                       ;Loop for begining of thw program
-
-        call Crlf                               ;Print gap in ouput
-
-        mov edx,OFFSET initialP                 ;Set edx to initialP
-        call WriteString                        ;Print it out
-
-        call Crlf                               ;Print Gap in ouput
-
-        mov edx,OFFSET decP                     ;Set edx to initialP
-        call WriteString                        ;Print it out
-
-        call Crlf                               ;Print Gap in ouput
-
-        mov edx,OFFSET hexP                     ;Set edx to initialP
-        call WriteString                        ;Print it out
-
-        call Crlf                               ;Print Gap in ouput
-
-        mov edx,OFFSET binP                     ;Set edx to initialP
-        call WriteString                        ;Print it out
-
-        call Crlf                               ;Print Gap in ouput
-
-        mov edx,OFFSET exitP                    ;Set edx to initialP
-        call WriteString                        ;Print it out
-
-        call Crlf                               ;Print Gap in ouput
+replayP BYTE "Please choose (Y/y) to replay and (N/n) to stop.IF YOU DO NOT CHOOSE THESE OPTION THIS WILL REPEAT TILL DONE SO: ",0    ;This is the replay Prompt to restart the program
+endPro BYTE "YOU HAVE EXITED THE PROGRAM",0                                                                                           ;This prompt is used when the program ends 
 
 
-        GetMenuInput:                            ;Loop to get input
-        
-            mov edx,OFFSET inputMenuP            ;Set edx to inputP
-            call WriteString                     ;Print it out
-            call ReadInt                         ;Read in int input and store in eax
 
-            CheckMenuValid:                      ;CheckMenuValid loop
+ranNum DWORD ?
+solved DWORD 0
+userInput BYTE ?
+isDone DWORD 0
+WList BYTE 6 DUP('#'),0
+bodyPartC DWORD 0
 
-                cmp eax,1                        ;Compare with eax
-                jl InvalidMenuInput              ;If less jump to InvalidMenuInput loop
-                je Decimal                       ;If equal go to Decimal Loop
 
-                cmp eax,2                        ;Compare with eax                    
-                je Hexadecimal                   ;If equal jump tp Hexadecimal
 
-                cmp eax,3                        ;Compare with eax
-                je Binary                        ;If eqial jump to Binary
 
-                cmp eax,4                        ;Compare with eax
-                jg InvalidMenuInput              ;If greater than jump to InvalidMenuInput
-                je Done                          ;If equal go to Done
 
-            InvalidMenuInput:                    ;InvalidMenuInput
-            
-                mov edx,OFFSET inputMenuerrP     ;Set edx to inputMenuerrP
-                call WriteString                 ;Print it out
-                call ReadInt                     ;Take in int input and store in eax
 
-                jmp CheckMenuValid               ;Jump back to CheckMenuValid
 
-      Decimal:                                   ;Decimal loop
 
-        call Crlf                                ;Print Gap in output
-        
-        mov edx,OFFSET decP                      ;Set edx to initialP
+.code                                           
+main PROC                                        ;Start Program
+
+    StartHangman:                                ;Loop of start of program
+
+
+        ;THIS PART EXPLAINS THE RULES OF THE GAME
+        call Crlf
+        call Crlf                                ;Print gap out
+
+        mov edx,OFFSET initialP0                 ;Set edx to initialP0
         call WriteString                         ;Print it out
 
-        call Crlf                                ;Print Gap in output
+        call Crlf                                ;Print gap out
+
+        mov edx,OFFSET initialp1                 ;Set edx to initialP0 
+        call WriteString                         ;Print it out
+
+        call Crlf                                ;Print gap out
+
+        mov edx,OFFSET initialP2                 ;Set edx to initialP0
+        call WriteString                         ;Print it out
+
+        call Crlf                                ;Print gap out
+        call Crlf                                ;Print gap out
+
+        ;THIS PART CALL THE RANDOM NUMBER GENRATOR FUNCTION AND RANDOMIZE TO GET ranNUm
+
+        call Randomize                            ;This fucntion reset the seed for the RandomNum fucntions
+
+        call RandomNum                            ;Call the randomNum fucntion to get ranNum val
 
 
-        InputDecimal:
 
-            call GetInput 
 
-            call ConvertStringDec
 
+
+
+
+
+
+
+        mov eax,ranNum                            ;REMOVE THIS WHEN DONE           
+        call WriteInt                             ;REMOVE THIS WHEN DONE
+
+
+
+
+
+
+
+
+
+
+
+
+        ;THIS PART SEE WHICH RANDOM WORD WE SET IT TO AND GO TO THE CORRESPONDING LOOP AND DO THE MAIN GAME VIA FUNCTIONS
+
+        cmp ranNum,1
+        je W1
+
+        cmp ranNum,2
+        je W2
+
+        cmp ranNum,3
+        je W3
+
+        cmp ranNum,4
+        je W4
+
+        cmp ranNum,5
+        je W5
+
+        cmp ranNum,6
+        je W6
+
+        cmp ranNum,7
+        je W7
+
+        cmp ranNum,8
+        je W8
+
+        cmp ranNum,9
+        je W9
+
+        cmp ranNum,10
+        je W10
+
+        W1:                                ;W1 Loop
+            
+           call Crlf                       ;Print gap out
+
+           mov edx,OFFSET EWordP           ;Set edx to EWordP
+           call WriteString                ;Print it out
+
+           mov edx,OFFSET Eword1            ;Set edx to Eword1
+           call  DisplayUpdatedG            ;Call DisplayUpdatedG
+
+           call DisplayBodyPart
+
+           
+           mov edi,OFFSET Eword1
+           mov esi,OFFSET word1
+           call PlayGame
+
+           
+
+ 
+        W2:
+            
+             
+           call Crlf                       ;Print gap out
+
+           mov edx,OFFSET EWordP           ;Set edx to EWordP
+           call WriteString                ;Print it out
+
+           mov edx,OFFSET Eword2           ;Set edx to Eword2
+           call  DisplayUpdatedG           ;Call DisplayUpdatedG
+
+
+           call DisplayBodyPart
+           
+           mov edi,OFFSET Eword2
+           mov esi,OFFSET word2
+           call PlayGame
+
+            call CheckSolved
+
+            cmp solved,0
+            je Win1
             
 
 
-            mov edx,OFFSET decValP
-            call WriteString
 
-            mov eax,convertDec  
-            call WriteInt
-
-            call Crlf
-
-            ;Validate the Input
-
-            ;Valid the input
-
-            call DecToBin
-
-            mov edx,OFFSET binValP
-            Call WriteString
+         
+            
 
 
-            mov ecx,0
-            mov edi,0
-            mov spaceCount,0
-            PrintBinArray:
+           
 
-                cmp ecx,31
-                jg EndPrintBin
+        W3:
 
-                mov eax,binaryVal[edi*4]
-                call WriteDec
+             
+           call Crlf                       ;Print gap out
 
-                inc spaceCount
+           mov edx,OFFSET EWordP           ;Set edx to EWordP
+           call WriteString                ;Print it out
 
-                cmp spaceCount,4
-                je PrintSpaceB
+           mov edx,OFFSET Eword3           ;Set edx to Eword3    
+           call  DisplayUpdatedG           ;Call DisplayUpdatedG
 
-                inc ecx
-                inc edi
-                jmp PrintBinArray
+           call DisplayBodyPart
 
-                PrintSpaceB:
-                    
-                    mov edx,OFFSET spaceP
-                    call WriteString
+           mov edi,OFFSET Eword3
+           mov esi,OFFSET word3
+           call PlayGame
 
-                    inc ecx
-                    inc edi
 
-                    mov spaceCount,0
 
-                    jmp PrintBinArray
+         
+            
+          
+
+        W4: 
+            
+
+             
+           call Crlf                       ;Print gap out
+
+           mov edx,OFFSET EWordP           ;Set edx to EWordP
+           call WriteString                ;Print it out
+
+           mov edx,OFFSET Eword4           ;Set edx Eword4 
+           call  DisplayUpdatedG           ;Call DisplayUpdatedG
+
+           call DisplayBodyPart
+
+           
+           mov edi,OFFSET Eword4
+           mov esi,OFFSET word4
+           call PlayGame
+
+
+         
+
+
+           
+
+     
+
+        W5:
+            
+
+             
+           call Crlf                       ;Print gap out
+
+           mov edx,OFFSET EWordP           ;Set edx to EWordP
+           call WriteString                ;Print it out
+
+           mov edx,OFFSET Eword5           ;Set edx to Eword5
+           call  DisplayUpdatedG           ;Call DisplayUpdatedG
+
+           call DisplayBodyPart
+
+
+          
+           mov edi,OFFSET Eword5
+           mov esi,OFFSET word5
+           call PlayGame
+
+
+         
+
+           
+   
+
+
+
+        W6:
+             
+           call Crlf                       ;Print gap out
+
+           mov edx,OFFSET EWordP           ;Set edx to EWordP
+           call WriteString                ;Print it out
+
+           mov edx,OFFSET Eword6           ;Set edx Eword6
+           call  DisplayUpdatedG           ;Call DisplayUpdatedG
+
+
+           call DisplayBodyPart
+
+         
+           mov edi,OFFSET Eword6
+           mov esi,OFFSET word6
+           call PlayGame
+
+          
+           
+        
+
+      
+
+
+        W7: 
+             
+           call Crlf                       ;Print gap out
+
+           mov edx,OFFSET EWordP           ;Set edx to EWordP
+           call WriteString                ;Print it out
+
+           mov edx,OFFSET Eword7           ;Set edx to Eword7
+           call  DisplayUpdatedG           ;Call DisplayUpdatedG
+
+
+           call DisplayBodyPart
+
+           mov edi,OFFSET Eword7
+           mov esi,OFFSET word7
+           call PlayGame
+
+           
+        
+
+
+
+        W8:
+             
+           call Crlf                       ;Print gap out
+
+           mov edx,OFFSET EWordP           ;Set edx to EWordP
+           call WriteString                ;Print it out
+
+           mov edx,OFFSET Eword8           ;Set edx to Eword8
+           call  DisplayUpdatedG           ;Call DisplayUpdatedG
+
+
+           call DisplayBodyPart
+
+           mov edi,OFFSET Eword8
+           mov esi,OFFSET word8
+           call PlayGame
+
+          
+
+          
+       
+
+        W9:
+            
+
+             
+           call Crlf                       ;Print gap out
+
+           mov edx,OFFSET EWordP           ;Set edx to EWordP
+           call WriteString                ;Print it out
+
+           mov edx,OFFSET Eword9           ;Set edx to Eword9
+           call  DisplayUpdatedG           ;Call DisplayUpdatedG
+
+           call DisplayBodyPart
+         
+           mov edi,OFFSET Eword9
+           mov esi,OFFSET word9
+           call PlayGame
+
+           
+          
+
+                      
+
+        W10:
+            
+
+             
+           call Crlf                       ;Print gap out
+
+           mov edx,OFFSET EWordP           ;Set edx to EWordP
+           call WriteString                ;Print it out
+
+           mov edx,OFFSET Eword10          ;Set edx to Eword10
+           call  DisplayUpdatedG           ;Call DisplayUpdatedG
+
+           call DisplayBodyPart
+       
+           mov edi,OFFSET Eword10
+           mov esi,OFFSET word10
+           call PlayGame
+
+           
+          
+          
+           call Crlf                       ;Print gap out
+
+        ;THIS PART OF THE PROGRAM THAT DOES REPLAY OR END THE PROGRAM
+
+        Replay:                                 ;Replay Loop
+        
+            call Crlf                           ;Prints gap in output
+
+            mov edx,OFFSET replayP              ;Set edx to replayP
+            call WriteString                    ;Print it out
+            call ReadChar                       ;Read char input and store in al
+
+            cmp al,'Y'                          ;Compare al with Y
+            je  StartHangman                    ;Jump to StartHangman
+
+            cmp al,'y'                          ;Compare al with y
+            je  StartHangman                  ;Jump to StartHangman
+
+            cmp al,'N'                          ;Compare al with N
+            je DonePro                          ;Jump to DonePro
+
+            cmp al,'n'                          ;Compare al with n
+            je DonePro                          ;Jump to DonePro
+
+            jmp Replay                      ;If not Y/y or N/n continue till done so
+
+
+        DonePro:                                ;DonePro Loop
+            
+            call Crlf                           ;Print gap in output
+
+            mov edx,OFFSET endPro               ;Set edx to endPro
+            call WriteString                    ;Print out the string
                    
-
-            EndPrintBin:
-
-
-            
-
-            ;Clear array
-            mov ecx,0
-            ClearBinArrayD:
-                cmp ecx,31
-                jg DoneBinD
-
-                mov binaryVal[ecx*4],0
-
-                inc ecx
-
-                jmp  ClearBinArrayD
-
-            DoneBinD:
-                
-
-            mov ecx,0
-            mov eax,0
-            mov edi,0
-
-     
-
-        jmp Start                                ;Jump to the start
-        
-        
-     Hexadecimal:                                ;Hexadecimal loop
-
-         call Crlf                                ;Print Gap in output
-        
-         mov edx,OFFSET hexP                     ;Set edx to initialP
-         call WriteString                        ;Print it out
-
-         call Crlf                               ;Print Gap in ouyput
-
-         jmp Start                               ;Jump to the start
-
-     
-     Binary:                                     ;Binary loop
-
-            call Crlf                             ;Print Gap in output
-        
-            mov edx,OFFSET binP                  ;Set edx to initialP
-            call WriteString                     ;Print it out
-
-            call Crlf                            ;Print Gap in ouput
-
-            jmp Start                            ;Jump to the start
-
-    Done:                                        ;Done flag
-
-        call Crlf                                ;Print Gap in output
-
-        mov edx,OFFSET endPro                    ;Set edx to endPro
-        call WriteString                         ;Print it out
-
-        call Crlf                                ;Print Gap in ouput
-                          
     INVOKE ExitProcess,0                         ;End the program
 
 
 
 
 
-GetInput PROC
+
+
+    ;FUNCTION TO GET A RANDOM NUMBER FROM 1-10
+
+    RandomNum PROC                      ;Start RandomNum       
+        
+        push eax                        ;Push eax
+
+            mov eax,10                      ;Set eax to 10
+            call RandomRange                ;Call RandomRange to get a val 0-9
+            inc eax                         ;Inc eax by 1 to get a val 1-10
+
+            mov ranNum,eax                  ;Move eax val to ranNum
+
+        pop eax                         ;Pop eax
+
+        ret                             ;Return
+
+    RandomNum ENDP                      ;End RanomNum
+
+
+
+
+    ;FUNCTION TO DISPLAY THE GUESS STRING AND INCORRECT LETTERS STRING
+
+    DisplayUpdatedG PROC                        ;Start DisplayUpdatedG
+            
+            push ecx
+            push edx                            ;Push edx
+       
+                call Crlf                       ;Print gap out
+
+                call WriteString                ;Print out the current word since we set edx to it beofre calling the fucntion
+
+                call Crlf                       ;Print gap out
+
+                mov edx,OFFSET WListP           ;Set edx to WListP
+                call WriteString                ;Print it out
+
+                call Crlf                       ;Print gap out
+
+
+                
+                mov edx,OFFSET WList
+                call WriteString
+
+                call Crlf
+                    
+
+
+            pop ecx
+            pop edx                             ;Pop edx
+
+            ret                                 ;Return
+
+    DisplayUpdatedG ENDP                        ;End DisplayUpdatedG
+
+
+
     
-    push ecx
-    push edx
 
-    mov edx,OFFSET inputP
-    call WriteString
-
-    mov edx,OFFSET userInput
-    mov ecx,SIZEOF userInput
-    call ReadString
-
-
-    pop ecx
-    pop edx
-
-    ret
-
-GetInput ENDP
-
-
-
-
-
-
-ConvertStringDec PROC
-   
-   push ebx
-   push eax
-   push ecx
-   push esi
-
-   mov esi,0
-   mov ecx,0
-   mov eax,0
-   mov ebx,10
-
-   mov n,0
-   mov convertDec,0
-   
-   mov al,userInput[esi]
-
-   CheckNegDec:
-        cmp al,45
-        je NegativeConvertD
-
-        jmp PositiveConvertD
     
-    NegativeConvertD:
+
+    
+    
+    DisplayBodyPart PROC
         
-        inc esi
-
-        mov al,userInput[esi]
-
-        cmp al,0
-        je EndDC
-
-        movzx eax, al
-        
-        sub eax,48
-
-        mov n,eax
-
-        mov eax,convertDec
-        imul ebx
-
-        sub eax,n
-
-        mov convertDec,eax
-       
-        jmp NegativeConvertD
-
-    PositiveConvertD:
-        
-        mov al,userInput[esi]
-
-        cmp al,0
-        je EndDC
-
-        movzx eax, al
-        
-        sub eax,48
-
-        mov n,eax
-
-        mov eax,convertDec
-        imul ebx
-
-        add eax,n
-
-        mov convertDec,eax
-       
-        inc esi
-
-        jmp PositiveConvertD
-        
-
-    EndDC:
-
-   pop ebx
-   pop eax
-   pop ecx
-   pop esi
-
-   ret
-
-ConvertStringDec ENDP
-
-
-
-
-DecToBin PROC
-
-
-    push ecx
-    push eax
-    push ebx
-    push edx
-
-    mov ecx,31
-    mov ebx,2
-    mov edx,2
-    mov isNegative,0
-
-    cmp eax,0
-    jge StartConvertB
-
-    mov isNegative,1
-
-    neg eax
-
-    StartConvertB:
-
-        cmp ecx,0
-        jle CheckNegative
-
-        cdq
-        idiv ebx
-
-        cmp edx,0
-        jg Add1
-        jle Cont
-
-
-        Add1:
+        push edx
             
-            mov binaryVal[ecx*4],1
+            cmp bodyPartC,0
+            je NoPart
 
-            cmp eax,0
-            je CheckNegative
+            Head:
+                
+                mov edx,OFFSET HeadP
+                call WriteString
 
-            dec ecx
-            jmp StartConvertB
+                call Crlf
 
-        Cont:
+                cmp bodyPartC,1
+                je NoPart
+
+
+            Body:
+                
+                mov edx,OFFSET BodyP
+                call WriteString
+
+                call Crlf
+
+                cmp bodyPartC,2
+                je NoPart
+
+            RightArm:
+                
+                mov edx,OFFSET RArm
+                call WriteString
+
+                call Crlf
+
+                cmp bodyPartC,3
+                je NoPart
+
+            LeftArm:
+                
+                mov edx,OFFSET LArm
+                call WriteString
+
+                call Crlf
+
+                cmp bodyPartC,4
+                je NoPart
+
+            RightLeg:
+                
+                mov edx,OFFSET RLeg
+                call WriteString
+
+                call Crlf
+
+                cmp bodyPartC,5
+                je NoPart
+
+            LeftLeg:
+                
+                mov edx,OFFSET Lleg
+                call WriteString
+
+                call Crlf
+
+                cmp bodyPartC,6
+                je NoPart
             
-        dec ecx
-        jmp StartConvertB
+
+           NoPart:
+
+         pop edx
+
+         ret
+
+    DisplayBodyPart ENDP
 
 
-    CheckNegative:
 
-        mov ecx,0
-        mov eax,0
 
-        cmp isNegative,1
-        jne Done
-        je InvertBits
+
+
+
+    PlayGame PROC
+        
+        push ecx
+        push esi                                ;Push all needed regsiters
+        push edi
+        push eax
+        push edx
 
         
-    InvertBits:
-        cmp ecx,31
-        jg Addition1Set
+            call Crlf                           ;Print gap out
 
-        mov eax,binaryVal[ecx*4]
-
-      
-        cmp eax,0
-        je Invert1
-        jne Invert0
-
-        Invert0:
-
-            mov binaryVal[ecx*4],0
-
-            inc ecx
-            jmp InvertBits
-
-        Invert1:
-
-            mov binaryVal[ecx*4],1
-
-            inc ecx
-            jmp InvertBits
-
-    Addition1Set:
-        
-        mov ecx,31
-        mov eax,0
-       
-        Addition1:
+            ;This part gets input
             
-            cmp ecx,0
-            jle Done
-
-            mov eax,binaryVal[ecx*4]
-
-            add eax,1
-
-            cmp eax,2
-            je AddF0
-
-            cmp eax,1
-            je AddF1
+            mov edx,OFFSET inputP               ;Set edx inputP
+            call WriteString                    ;Print it out
+            call ReadChar                       ;Het input into al
 
 
+            ;This part validates input
 
-            AddF0:
+            CheckInput:                         ;CheckInput Loop      
+
+                cmp al,65                       ;Comp al to 65
+                jl InvalidInput                 ;If less InvalidInput
+
+                cmp al,122                      ;Comp al to 122
+                jg InvalidInput                 ;If less Invalid Input
+
+                ValidateInput:                  ;Validate Input
                 
-                mov binaryVal[ecx*4],0
+                    cmp al,90                   ;Comp al to 90
+                    jle FindLetter              ;If less than or equal FindLetter
 
-                dec ecx
-                mov eax,0
+                    cmp al,97                   ;Comp al to 97
+                    jge ConvertUpper            ;If greater than equal to ConvertUpper
+
+                    jmp InvalidInput            ;If not i needed rnages jump to InvalidInput
+
+                    ConvertUpper:               ;ConvertUppper loop
+                    
+                        sub al,32               ;Sub al by 32 for upper
+                        jmp FindLetter          ;Jump to FindLetter
+
+                    InvalidInput:               ;InvalidInput loop
+                        
+                        call Crlf               ;Print gap out
+
+                        mov edx,OFFSET inputEP  ;Set edx to inputEp
+                        call WriteString        ;Print it out
+                        call ReadChar           ;Read input into al again
+
+                        jmp CheckInput          ;Jump to CheckInput
+                    
+               FindLetter:                      ;FindLetter Loop
+
+              
+               mov userInput,al
+               mov isDone,0
+
+               CompareString:
+                    mov al,[edi]
+                    cmp al,0
+                    je EndComp
+
+
+                    mov al,userInput
+                    cmp al,[esi]
+                    jne IncComp
+                                         
+
+                    mov [edi],al
+                    inc isDone
+                                             
+                    IncComp:
+                                 
+                        inc esi
+                        inc edi
+                        dec ecx
+
+                        jmp CompareString
+                        
+                EndComp:
+
+
+                cmp isDone,0
+                jg DoneW
                 
-                jmp Addition1
+                mov ecx,0
+                AddWrong:
+                   cmp ecx,6
+                   jg DoneW
 
-            AddF1:
-                
-                mov binaryVal[ecx*4],1
+                   mov al,WList[ecx]
 
-                dec ecx
-                mov eax,0
-             
-                jmp Done
-      
-    Done:
+                   cmp al,'#'
+                   je AddVal
+                   jne IncW
+
+                   AddVal:
+                     mov al,userInput
+                     mov Wlist[ecx],al
+
+                     inc bodyPartC
+
+                     jmp DoneW
+
+                    IncW:
+                       
+                        inc ecx
+                        jmp AddWrong
+
+                DoneW:
+
+        pop ecx
+        pop esi
+        pop edi
+        pop eax
+        pop edx
+
+  
+        ret
 
 
-    pop ecx
-    pop eax
-    pop ebx
-    pop edx
+        
 
-    ret
-
-
-DecToBin ENDP
+    PlayGame EndP
 
 
 
+    CheckSolved PROC
+        
+        push esi
+        push eax
+
+            mov solved,0
+            
+            CheckSolvedLoop:
+                mov al,[edi]
+                cmp al,0
+                je DoneCheck
+
+                cmp al,'_'
+                je NotSolved
+                jne IncL
+
+                NotSolved:
+                    mov solved,1
+                    jmp DoneCheck
+
+                IncL:
+                    
+                    inc edi
+                    jmp CheckSolvedLoop
+
+            DoneCheck:
+
+        
+        pop esi
+        pop eax
+
+    CheckSolved ENDP
 
 
-;Everyhting above Works
 
 
 
 
+
+
+  
 main ENDP
 
+END main          
 
-END main
