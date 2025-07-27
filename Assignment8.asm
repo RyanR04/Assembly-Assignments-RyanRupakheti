@@ -14,9 +14,8 @@
 
 
 
-
-INCLUDE C:\Users\pal_b\Documents\IRVINE\Irvine\Irvine32.inc
-INCLUDELIB C:\Users\pal_b\Documents\IRVINE\Irvine\Irvine32.lib
+INCLUDE C:\Irvine\Irvine32.inc
+INCLUDELIB C:\Irvine\Irvine32.lib
 
 
 .data
