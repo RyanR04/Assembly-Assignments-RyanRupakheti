@@ -24,12 +24,14 @@
 ;I added a new function sicne i did not have logic to chnage an ACE valued at 11 already to a one the new ConvertAce is called after CalculateCArdSums. A new var playerAce and dealerACE
 ;Store a one if there a Ace that can be converted.If that the case the funcitons comapres if the total of the hand is under 21 if so ACE retains value and playerACE is at 0.If not sub the totalVal by 10
 ;Then convert playerACe and dealerACE by 0.I only sub by 10 becuase if the ACE has to be one the calculateSum logic already handles it to be 1 or to be 11 when needed.This functions is only needed to make
-;it go back to 1 when benficial. This is call after all CalculateTotalSum fucntions in the program.
+;it go back to 1 when benficial. This is call after all CalculateTotalSum fucntions in the program.Also this convert only happens when the prev ace val is set to 11 so playerAce and dealerAce is only 1 when ace is used as
+;11 since if it was 1 it was to close to be used anway
 
 
 
-INCLUDE C:\Irvine\Irvine32.inc
-INCLUDELIB C:\Irvine\Irvine32.lib
+INCLUDE C:\Users\pal_b\Documents\IRVINE\Irvine\Irvine32.inc
+INCLUDELIB C:\Users\pal_b\Documents\IRVINE\Irvine\Irvine32.lib
+
 
 
 
@@ -103,8 +105,8 @@ AceDec DWORD 0          ;This is used to store totla val when deciding to use 1 
 PlayerTotalCards BYTE 200 DUP(' '),0        ;String that will be used to print out all user current cards throughout the program for the player
 DealerTotalCards BYTE 200 DUP(' '),0        ;String that will be used to print out all user current cards throughout the program for the dealer
 
-playerACE DWORD 0
-dealerACE DWORD 0
+playerACE DWORD 0               ;Mem var to see if player has ace val of 11
+dealerACE DWORD 0               ;Mem var to see if player has ace val of 11
 
 
 
@@ -661,17 +663,7 @@ main PROC                                        ;Start Program
 
             AceC:                       ;AceC loop
                 mov esi,OFFSET AceP     ;Set esi AceP
-
-                cmp playerStand,1
-                je PlayerHasAce
-
-                DealerHasAce:
-                    mov dealerAce,1
-                    jmp FinalCard
-
-                PlayerHasAce:
-                    mov playerACE,1
-                    jmp FinalCard           ;Jump FinalCard
+                jmp FinalCard           ;Jump FinalCard
 
           NotFace:                      ;NotFace
             
@@ -813,7 +805,18 @@ main PROC                                        ;Start Program
         Add11:                      ;Add11 Loop
             mov eax,AceDec          ;Set eax to AceDec
             add eax,11              ;Add eax by 11
-            jmp UpdateTotal         ;Jump UpdateTotal
+            
+
+            cmp playerStand,1       ;Comp playerStand with 1
+            je PlayerHasAce         ;If equal PlayerHasAce
+
+            DealerHasAce:           ;DealerHasAce
+                mov dealerAce,1     ;Set dealerAce to 1
+                jmp UpdateTotal         ;Jump UpdateTotal
+
+              PlayerHasAce:             ;PlayerHasAce
+                  mov playerACE,1       ;Set playerAce to 1
+                  jmp UpdateTotal         ;Jump UpdateTotal
 
         Add1:                       ;Add1 Loop
             mov eax,AceDec          ;Set eax to AceDec
