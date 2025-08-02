@@ -20,6 +20,13 @@
 ;Each loop has the a string printed out that tells who won. Once this is done the Replay loop is triggered and we reset all needed vars and clear both strings hold the hand vals.
 ;The ask the user to play again Y/y or end the program N/n. If neither choosen reprompt till do so.If Y/y do it all again if N/n tell user prgram ended and terminate
 
+;UPDATED PART
+;I added a new function sicne i did not have logic to chnage an ACE valued at 11 already to a one the new ConvertAce is called after CalculateCArdSums. A new var playerAce and dealerACE
+;Store a one if there a Ace that can be converted.If that the case the funcitons comapres if the total of the hand is under 21 if so ACE retains value and playerACE is at 0.If not sub the totalVal by 10
+;Then convert playerACe and dealerACE by 0.I only sub by 10 becuase if the ACE has to be one the calculateSum logic already handles it to be 1 or to be 11 when needed.This functions is only needed to make
+;it go back to 1 when benficial. This is call after all CalculateTotalSum fucntions in the program.
+
+
 
 INCLUDE C:\Irvine\Irvine32.inc
 INCLUDELIB C:\Irvine\Irvine32.lib
@@ -96,6 +103,9 @@ AceDec DWORD 0          ;This is used to store totla val when deciding to use 1 
 PlayerTotalCards BYTE 200 DUP(' '),0        ;String that will be used to print out all user current cards throughout the program for the player
 DealerTotalCards BYTE 200 DUP(' '),0        ;String that will be used to print out all user current cards throughout the program for the dealer
 
+playerACE DWORD 0
+dealerACE DWORD 0
+
 
 
 .code                                           
@@ -162,6 +172,8 @@ main PROC                                        ;Start Program
 
                 call CalculateCardSums           ;Call CalculateCardSums
 
+                call ConvertACE                  ;Call ConvertAce
+
                 mov edi,OFFSET PlayerTotalCards   ;Set edi PlayerTotalCards
                 add edi,storeEDIP                 ;Add by storeEDIP
                 call AddCard                      ;Call AddCard
@@ -172,6 +184,8 @@ main PROC                                        ;Start Program
                 call GenNums                      ;call GenNums
 
                 call CalculateCardSums            ;call CalculateCardSums
+
+                call ConvertACE                 ;Call ConvertAce
 
                 mov edi,OFFSET PlayerTotalCards   ;Set edi PlayerTotalCards
                 add edi,storeEDIP                 ;Add edi by storeEDIP
@@ -185,6 +199,8 @@ main PROC                                        ;Start Program
 
                 call CalculateCardSums            ;Call CalculateCardSums  
 
+                call  ConvertACE                  ;Call ConvertAce
+
                 mov edi,OFFSET DealerTotalCards   ;Set edi DealerTotalCards
                 add edi,storeEDID                 ;Add edi with storeEDID
                 call AddCard                      ;Call AddCard
@@ -195,6 +211,8 @@ main PROC                                        ;Start Program
                 call GenNums                      ;Call GenNums
 
                 call CalculateCardSums            ;Call CalculateCardSums
+
+                call  ConvertACE                  ;Call ConvertAce
 
                 mov edi,OFFSET DealerTotalCards   ;Set edi DealerTotalCards
                 add edi,storeEDID                 ;Add edi by storeEDID
@@ -261,6 +279,8 @@ main PROC                                        ;Start Program
 
                         call CalculateCardSums      ;Call CalculateCardSums
 
+                        call  ConvertACE            ;Call ComvertACE
+
                         mov edi,OFFSET PlayerTotalCards     ;Set edx PlayerTotalCards
                         add edi,storeEDIP                   ;Add edi by storeEDIP
                         call AddCard                        ;Call AddCard
@@ -314,6 +334,8 @@ main PROC                                        ;Start Program
                         call GenNums                        ;Call GenNums
 
                         call CalculateCardSums              ;Call CalculateCardSUms
+
+                        call  ConvertACE                    ;Call ConvertAce
 
                         mov edi,OFFSET DealerTotalCards     ;Set edi to DealerTotalCards
                         add edi,storeEDID                   ;Add edi by storeEDID
@@ -446,6 +468,9 @@ main PROC                                        ;Start Program
 
         Replay:                                 ;Replay Loop
             
+
+            mov playerACE,0
+            mov dealerACE,0
             mov cardNum,0                       ;Set cardNum to 0
             mov suitNum,0                       ;Set suitNum to 0
             mov playerStand,1                   ;Set playerStand to 1
@@ -636,7 +661,17 @@ main PROC                                        ;Start Program
 
             AceC:                       ;AceC loop
                 mov esi,OFFSET AceP     ;Set esi AceP
-                jmp FinalCard           ;Jump FinalCard
+
+                cmp playerStand,1
+                je PlayerHasAce
+
+                DealerHasAce:
+                    mov dealerAce,1
+                    jmp FinalCard
+
+                PlayerHasAce:
+                    mov playerACE,1
+                    jmp FinalCard           ;Jump FinalCard
 
           NotFace:                      ;NotFace
             
@@ -818,9 +853,71 @@ main PROC                                        ;Start Program
 
 
 
+ ;THIS FUCNTION CHECKS IF THE ACE VALUE NEEDS TO BE CONVERTED FROM 11 TO 1
+
+   ConvertACE PROC              ;Convert Ace function
+        
+        push eax                ;Push eax
+            
+        cmp playerStand,1       ;Comp playerstand to 1
+        je CheckPlayerAce       ;If eqal CheckPlayerACe
+      
+
+        CheckDealerAce:         ;CheckDealerAce
+            
+            cmp dealerACE,0     ;Comp dealer Ace to 0
+            je DoneAce          ;If equal DoneACe
+
+            mov eax,dealerTotalVal  ;Move delaer val to eax
+
+            cmp eax,21              ;Comp eax to 21
+            jle DoneACE             ;If less or equal DoneAce
+
+            sub eax,10              ;Sub eax by 10
+            mov dealerTotalVal,eax  ;Mov delaerval to new eax
+
+            jmp ConvertedDACE       ;Jump ConvertDACE
 
 
-   ;THIS FUNCTIONS CELARS ALL CARD DECKS FOR NEST REPLAY
+        CheckPlayerAce:             ;CheckPlayerAce
+                
+            cmp playerACE,0         ;Comp playerAce to 0
+            je DoneAce              ;If equal DoneAce
+
+            mov eax,playerTotalVal      ;Mov eax to playerTotalVal
+
+            cmp eax,21              ;Comp eax to 21
+            jle DoneACE             ;If less of equal DoneAce
+
+            sub eax,10              ;Sub eax by 10
+
+            mov playerTotalVal,eax  ;Mov eax to playerTotalVal
+
+            jmp ConvertedPACE       ;Jump Converted PACE
+
+                
+         ConvertedDACE:             ;ConvertDACE
+            mov dealerACE,0         ;Set dealerAce to 0
+            jmp DoneAce             ;Jump DoneAce
+
+         ConvertedPACE:             ;ConvertedPACE
+            mov playerACE,0         ;Set playerACE to 0
+            jmp DoneAce             ;Jump DoneAce
+
+         
+        DoneAce:                ;DoneAce loop
+
+        pop eax                 ;Pop eax
+
+        ret                     ;Return
+
+   ConvertACE ENDP              ;End ConvertAce
+
+
+
+
+
+ ;THIS FUNCTIONS CELARS ALL CARD DECKS FOR NEST REPLAY
 
     ClearDecks PROC             ;ClearDeck Starts
 
@@ -865,4 +962,4 @@ main PROC                                        ;Start Program
 
 main ENDP                       ;End main and program
 
-END main 
+END main
